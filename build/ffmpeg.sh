@@ -36,8 +36,8 @@ esac
 BUILD="$(mktemp -d)"
 cd "$BUILD"
 "$SRC/configure" --prefix="$BUILD/inst" "${COMMON[@]}" "${EXTRA[@]}" > configure.log 2>&1 || { tail -40 configure.log; exit 1; }
-make -j"$JOBS" ffmpeg > make.log 2>&1 || { tail -40 make.log; exit 1; }
 BIN=ffmpeg; [ "$TARGET" = win64 ] && BIN=ffmpeg.exe
+make -j"$JOBS" "$BIN" > make.log 2>&1 || { tail -40 make.log; exit 1; }
 mkdir -p "$(dirname "$OUT")"
 cp "$BIN" "$OUT"
 case "$TARGET" in win64) x86_64-w64-mingw32-strip "$OUT" ;; *) strip "$OUT" 2>/dev/null || true ;; esac
