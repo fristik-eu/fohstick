@@ -56,6 +56,9 @@ except ImportError:
     ico = open(p('assets', 'fohstick.ico'), 'rb').read()
     open(p('build', 'out', 'win', 'fohstick.ico'), 'wb').write(ico)
 
+from PIL import Image as _I
+_b = io.BytesIO(); _I.open(p('assets','icon.png')).convert('RGBA').resize((96, 96), _I.LANCZOS).save(_b, 'PNG')
+hdr_b64 = base64.b64encode(_b.getvalue()).decode()
 l10n_ps = '@{\n' + '\n'.join('    %s = @(%s, %s)' % (psq(k), psq(sk), psq(en)) for k, sk, en in rows) + '\n}'
 cons_json = json.dumps({'schema': 1, 'consoles': consoles}, ensure_ascii=False, indent=1)
 fat = read('src', 'win', 'fat32.cs').strip('\n')
@@ -67,8 +70,10 @@ for name, part in (('consoles', cons_json), ('usbchild', usb)):
 main = read('src', 'win', 'main.ps1')
 main = (main.replace('@@VERSION@@', version).replace('@@L10N@@', l10n_ps)
             .replace('@@CONSOLES@@', cons_json).replace('@@CONVERT@@', conv).replace('@@USBCHILD@@', usb)
+            .replace('@@HDRICON@@', hdr_b64)
             .replace('@@ICON@@', base64.b64encode(ico).decode())
-            .replace('@@LOGO@@', base64.b64encode(open(p('assets', 'fristik-logo-win.png'), 'rb').read()).decode()))
+            .replace('@@LOGO@@', base64.b64encode(open(p('assets', 'fristik-logo-white.png'), 'rb').read()).decode())
+            .replace('@@LOGOBLACK@@', base64.b64encode(open(p('assets', 'fristik-logo-black.png'), 'rb').read()).decode()))
 assert '@@' not in main
 ps1 = main.replace('\r\n', '\n').replace('\n', '\r\n')
 open(p('build', 'out', 'win', 'FOHstick.ps1'), 'w', encoding='utf-8-sig', newline='').write(ps1)

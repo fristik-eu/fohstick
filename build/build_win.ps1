@@ -47,3 +47,12 @@ $zip = Join-Path $dist "FOHstick-$Version-windows.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path "$pkg\*" -DestinationPath $zip
 Write-Host "OK $zip"
+
+# installer (Inno Setup)
+$iscc = $null
+foreach ($c in @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe")) { if (Test-Path $c) { $iscc = $c; break } }
+if (-not $iscc) { choco install innosetup -y --no-progress | Out-Host; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+if (-not (Test-Path $iscc)) { throw 'Inno Setup not found' }
+& $iscc /Qp "/DAppVersion=$Version" 'build\installer.iss'
+if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
+Write-Host "OK installer"

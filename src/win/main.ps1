@@ -13,7 +13,7 @@ $URL_VERSION  = 'https://raw.githubusercontent.com/fristik-eu/fohstick/main/data
 $URL_RELEASES = 'https://github.com/fristik-eu/fohstick/releases/latest'
 
 # ================= Texty (SK / EN) =================
-$L = @@L10N@@
+$script:I18N = @@L10N@@
 
 # ================= Vstavaný zoznam pultov =================
 $builtinConsoles = @'
@@ -30,6 +30,8 @@ $usbChild = @'
 
 $iconBytes = [Convert]::FromBase64String('@@ICON@@')
 $logoBytes = [Convert]::FromBase64String('@@LOGO@@')
+$logoBlackBytes = [Convert]::FromBase64String('@@LOGOBLACK@@')
+$hdrBytes  = [Convert]::FromBase64String('@@HDRICON@@')
 
 $appDir = Join-Path $env:LOCALAPPDATA 'fristik.eu'
 try { if (-not (Test-Path $appDir)) { New-Item -ItemType Directory -Path $appDir | Out-Null } } catch {}
@@ -51,7 +53,7 @@ function Save-Prefs {
 }
 
 function T([string]$k) {
-    if ($L.ContainsKey($k)) { if ($script:lang -eq 'en') { return $L[$k][1] } else { return $L[$k][0] } }
+    if ($script:I18N.ContainsKey($k)) { if ($script:lang -eq 'en') { return $script:I18N[$k][1] } else { return $script:I18N[$k][0] } }
     return $k
 }
 function TF([string]$k, $a1, $a2) { return ((T $k) -replace '%1', [string]$a1) -replace '%2', [string]$a2 }
@@ -171,7 +173,7 @@ $header = New-Object System.Windows.Forms.Panel
 $header.Location = '0,0'; $header.Size = '600,112'; $header.Tag = 'hdr'
 $form.Controls.Add($header)
 $hdrIcon = New-Object System.Windows.Forms.PictureBox
-try { $hdrIcon.Image = (New-Object System.Drawing.Icon((New-Object System.IO.MemoryStream(,$iconBytes)), 48, 48)).ToBitmap() } catch {}
+try { $hdrIcon.Image = [System.Drawing.Image]::FromStream((New-Object System.IO.MemoryStream(,$hdrBytes))) } catch {}
 $hdrIcon.SizeMode = 'Zoom'; $hdrIcon.Location = '16,12'; $hdrIcon.Size = '48,48'; $hdrIcon.BackColor = [System.Drawing.Color]::Transparent
 $header.Controls.Add($hdrIcon)
 $hdrTitle = New-Lbl $header '=FOHstick' 72 10 260 32 'hdrText' 17 -Bold
@@ -259,7 +261,7 @@ $footer.Location = '0,682'; $footer.Size = '600,38'; $footer.Tag = 'page'
 $form.Controls.Add($footer)
 $logoBox = New-Object System.Windows.Forms.PictureBox
 try { $logoBox.Image = [System.Drawing.Image]::FromStream((New-Object System.IO.MemoryStream(,$logoBytes))) } catch {}
-$logoBox.SizeMode = 'Zoom'; $logoBox.Location = '16,9'; $logoBox.Size = '26,20'; $logoBox.BackColor = [System.Drawing.Color]::Transparent
+$logoBox.SizeMode = 'Zoom'; $logoBox.Location = '16,8'; $logoBox.Size = '28,22'; $logoBox.BackColor = [System.Drawing.Color]::Transparent
 $footer.Controls.Add($logoBox)
 [void](New-Lbl $footer '=© 2026 fristik.eu' 46 12 110 18 'sub')
 $lnkWeb = New-Object System.Windows.Forms.LinkLabel
@@ -309,6 +311,10 @@ function Apply-Theme {
     $form.BackColor = $pal.bg
     Paint-Tree $form $pal
     Update-Nav
+    try {
+        $lb = $logoBytes; if ($pal -ne $palettes.dark) { $lb = $logoBlackBytes }
+        $logoBox.Image = [System.Drawing.Image]::FromStream((New-Object System.IO.MemoryStream(,$lb)))
+    } catch {}
     try {
         $v = 0; if ($pal -eq $palettes.dark) { $v = 1 }
         [void][FOH.Dwm]::DwmSetWindowAttribute($form.Handle, 20, [ref]$v, 4)

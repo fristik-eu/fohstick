@@ -87,10 +87,10 @@ Najnovšiu verziu nájdeš v **[Releases](https://github.com/fristik-eu/fohstick
 4. Pri formátovaní si apka pýta heslo Macu (macOS ho vyžaduje na mazanie diskov).
 
 ### Windows 10 / 11
-1. Stiahni `FOHstick-x.y.z-windows.zip` a rozbaľ ho (napr. do `C:\FOHstick\`).
-2. Spusti **FOHstick.exe**.
-3. Prvé spustenie: ak sa objaví SmartScreen, klikni **Ďalšie informácie → Spustiť aj tak**. Stačí raz.
-4. Na ploche a v ponuke Štart sa vytvorí zástupca **FOHstick**.
+1. Stiahni `FOHstick-x.y.z-Setup.exe` a spusti ho (nainštaluje sa všetko vrátane FFmpeg).
+2. Ak sa objaví SmartScreen, klikni **Ďalšie informácie → Spustiť aj tak**. Stačí raz.
+3. FOHstick spusti zástupcom na ploche alebo v ponuke Štart.
+4. Bez inštalátora: `FOHstick-x.y.z-windows.zip` rozbaľ a nechaj `ffmpeg.exe` vedľa `FOHstick.exe`.
 5. Na konvertovanie netreba žiadne práva. Potvrdenie správcu (UAC) si apka vypýta **až pri formátovaní** USB.
 
 > `FOHstick (alternative).cmd` v zipe robí to isté ako .exe – použi ho, ak tvoj antivírus blokuje neznáme .exe súbory.

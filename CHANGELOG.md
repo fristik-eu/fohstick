@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1] – 2026-12-18
+
+- **Windows: proper installer** `FOHstick-x.y.z-Setup.exe` – installs the app with FFmpeg inside, Start menu + desktop shortcut, uninstaller (no admin rights needed). The `.zip` is still available.
+- Windows: fixed header logo (was shown as noise)
+- Windows: fixed labels showing raw keys (e.g. `card_files`) instead of text
+- Windows: footer logo now follows light/dark theme
+
 ## [1.1.0] – 2026-12-18
 
 **Convert opens (almost) anything**

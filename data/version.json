@@ -1,7 +1,7 @@
 {
-  "latest": "1.1.0",
+  "latest": "1.1.1",
   "date": "2026-12-18",
   "url": "https://github.com/fristik-eu/fohstick/releases/latest",
-  "notes_sk": "Convert otvorí akýkoľvek zvukový formát (WMA, OGG, Opus, WebM, …).",
-  "notes_en": "Convert opens any audio format (WMA, OGG, Opus, WebM, …)."
+  "notes_sk": "Windows: nový inštalátor, opravené logo a texty.",
+  "notes_en": "Windows: new installer, fixed logo and texts."
 }

@@ -87,10 +87,10 @@ Get the latest version from **[Releases](https://github.com/fristik-eu/fohstick/
 4. Formatting asks for your Mac password (required by macOS to erase disks).
 
 ### Windows 10 / 11
-1. Download `FOHstick-x.y.z-windows.zip` and extract it (e.g. to `C:\FOHstick\`).
-2. Run **FOHstick.exe**.
-3. First launch: if SmartScreen appears, click **More info → Run anyway**. Only needed once.
-4. A **FOHstick** shortcut is created on the desktop and in the Start menu.
+1. Download `FOHstick-x.y.z-Setup.exe` and run it (everything incl. FFmpeg is installed for you).
+2. If SmartScreen appears, click **More info → Run anyway**. Only needed once.
+3. Launch **FOHstick** from the desktop or Start menu shortcut.
+4. Prefer no installer? Use `FOHstick-x.y.z-windows.zip` – extract it and keep `ffmpeg.exe` next to `FOHstick.exe`.
 5. Converting needs no special rights. Administrator approval (UAC) is requested **only when you format** a USB drive.
 
 > `FOHstick (alternative).cmd` in the zip does the same as the .exe – use it if your antivirus blocks unknown .exe files.

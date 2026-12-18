@@ -92,7 +92,9 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: windows
-          path: dist/*.zip
+          path: |
+            dist/*.zip
+            dist/*-Setup.exe
 
   release:
     name: GitHub Release
@@ -140,3 +142,4 @@ jobs:
           files: |
             dist/mac/*.dmg
             dist/windows/*.zip
+            dist/windows/*-Setup.exe
