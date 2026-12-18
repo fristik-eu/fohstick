@@ -18,21 +18,22 @@ Niekto ti donesie MP3 na hudbu pred koncertom. Pult chce **WAV 48 kHz**. Tvoje U
 
 **FOHstick** vyrieši oboje za menej ako minútu:
 
-- **Convert** – vložíš MP3, FLAC, AIFF, AAC/M4A alebo WAV a dostaneš čistý **WAV 44,1, 48 alebo 96 kHz**, 16 alebo 24 bit, mono alebo stereo.
+- **Convert** – vložíš prakticky akýkoľvek zvukový súbor (MP3, WMA, M4A, OGG, Opus, WebM, FLAC, AIFF…) a dostaneš čistý **WAV 44,1, 48 alebo 96 kHz**, 16 alebo 24 bit, mono alebo stereo.
 - **Format** – vyberieš pult zo zoznamu a FOHstick naformátuje USB **presne tak, ako to daný pult vyžaduje**: súborový systém, schému oddielov, veľkosť clustra, veľkosť oddielu aj názov disku.
 
-Žiadny príkazový riadok. Žiadne hľadanie v PDF návodoch. Žiadne kodeky navyše.
+Žiadny príkazový riadok. Žiadne hľadanie v PDF návodoch. Žiadne balíky kodekov.
 
 ---
 
 ## Funkcie
 
 ### 🎵 Convert
-- Vstup: **MP3, WAV, FLAC, AIFF, AAC / M4A** (ľubovoľný bitrate a vzorkovanie)
+- Vstup: **prakticky akýkoľvek zvukový formát** – MP3, WAV, FLAC, AIFF, M4A/AAC, ALAC, WMA, OGG, Opus, WebM, AC3, DTS, APE, WavPack, MP2, AMR… aj zvuk z videí (MP4, MOV, MKV)
+- Skutočný formát spozná podľa obsahu – aj WebM s príponou `.mp3` sa prevedie
 - Výstup: **WAV 44,1 / 48 / 96 kHz**, **16 / 24 bit**, **mono / stereo** (poctivý zmix sterea do mona)
 - Hromadný prevod – pridaj koľko súborov chceš, funguje aj pretiahnutie
 - Originály ostanú nedotknuté – nový súbor sa uloží vedľa (`pesnicka_48k.wav`, `pesnicka_96k.wav`, …)
-- Používa zvukový systém zabudovaný v operačnom systéme – nič sa neinštaluje
+- Vstavaný dekodér (FFmpeg, iba zvuk, ~5 MB) – nič navyše sa neinštaluje
 
 ### 💾 Format USB pre tvoj pult
 - **13 rodín pultov** s hotovým nastavením (pozri nižšie)
@@ -103,6 +104,9 @@ Najnovšiu verziu nájdeš v **[Releases](https://github.com/fristik-eu/fohstick
 
 **Prečo ma macOS / Windows pri prvom spustení varuje?**
 Apka zatiaľ nie je podpísaná plateným certifikátom Apple / Microsoft. Varovanie sa objaví len raz; celý zdrojový kód je v tomto repozitári.
+
+**Čo je vo vnútri?**
+FOHstick obsahuje malý zvukový FFmpeg (licencia LGPL) – pozri [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 **Posiela apka nejaké dáta?**
 Nie. FOHstick len stiahne dva malé verejné súbory z tohto repozitára – zoznam pultov a číslo najnovšej verzie. Žiadna analytika, žiadne účty, žiadne sledovanie.

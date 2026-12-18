@@ -18,21 +18,22 @@ Someone hands you an MP3 for the walk-in music. The desk wants **WAV at 48 kHz**
 
 **FOHstick** fixes both in under a minute:
 
-- **Convert** – drop in MP3, FLAC, AIFF, AAC/M4A or WAV and get clean **WAV at 44.1, 48 or 96 kHz**, 16 or 24 bit, mono or stereo.
+- **Convert** – drop in practically any audio file (MP3, WMA, M4A, OGG, Opus, WebM, FLAC, AIFF…) and get clean **WAV at 44.1, 48 or 96 kHz**, 16 or 24 bit, mono or stereo.
 - **Format** – pick your console from the list and FOHstick formats the USB drive **exactly the way that console expects**: file system, partition scheme, cluster size, partition size and drive name.
 
-No command line. No hunting through PDF manuals. No third-party codecs.
+No command line. No hunting through PDF manuals. No codec packs to install.
 
 ---
 
 ## Features
 
 ### 🎵 Convert
-- Input: **MP3, WAV, FLAC, AIFF, AAC / M4A** (any bitrate, any sample rate)
+- Input: **practically any audio format** – MP3, WAV, FLAC, AIFF, M4A/AAC, ALAC, WMA, OGG, Opus, WebM, AC3, DTS, APE, WavPack, MP2, AMR… plus the audio track of videos (MP4, MOV, MKV)
+- Detects the real format from the file content – a WebM file disguised as `.mp3` still converts
 - Output: **WAV 44.1 / 48 / 96 kHz**, **16 / 24 bit**, **mono / stereo** (proper stereo → mono downmix)
 - Batch conversion – add as many files as you like, drag & drop supported
 - Originals stay untouched – the new file is saved next to it (`song_48k.wav`, `song_96k.wav`, …)
-- Uses the audio engine built into the operating system – nothing to install
+- Built-in decoder (FFmpeg, audio-only, ~5 MB) – nothing extra to install
 
 ### 💾 Format USB for your console
 - **13 console families** with ready-made presets (see below)
@@ -103,6 +104,9 @@ Yes. FOHstick is free for personal and commercial use – see [LICENSE](LICENSE)
 
 **Why does macOS / Windows warn me on first launch?**
 The app is not (yet) signed with a paid Apple / Microsoft developer certificate. The warning appears once; the full source is in this repository.
+
+**What's inside?**
+FOHstick bundles a small audio-only build of FFmpeg (LGPL) – see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 **Does it send any data?**
 No. FOHstick only downloads two small public files from this repository – the console list and the latest version number. No analytics, no accounts, no tracking.

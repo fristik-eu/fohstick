@@ -26,6 +26,12 @@ if ($LASTEXITCODE -ne 0) { throw 'csc failed' }
 
 Copy-Item "$out\FOHstick.cmd" "$pkg\FOHstick (alternative).cmd"
 Copy-Item 'docs\INSTALL-windows.txt' "$pkg\README.txt"
+if (Test-Path "$out\ffmpeg.exe") {
+    Copy-Item "$out\ffmpeg.exe" "$pkg\ffmpeg.exe"
+    New-Item -ItemType Directory -Path "$pkg\licenses" -Force | Out-Null
+    Copy-Item 'licenses\FFmpeg-LGPL-2.1.txt', 'THIRD_PARTY_NOTICES.md' "$pkg\licenses\"
+    Write-Host '> FFmpeg bundled'
+} else { throw 'ffmpeg.exe missing in build/out/win' }
 
 # syntax check of the generated PowerShell UI
 $tokens = $null; $errs = $null
@@ -34,11 +40,6 @@ if ($errs.Count) { $errs | ForEach-Object { Write-Host $_ }; throw 'PowerShell p
 foreach ($f in @('src\win\usbchild.ps1', 'src\win\convert.ps1')) {
     [void][System.Management.Automation.Language.Parser]::ParseInput((Get-Content $f -Raw -Encoding UTF8), [ref]$tokens, [ref]$errs)
     if ($errs.Count) { $errs | ForEach-Object { Write-Host "$f : $_" }; throw 'PowerShell parse errors' }
-}
-$convSrc = Get-Content 'src\win\convert.ps1' -Raw -Encoding UTF8
-if ($convSrc -match "(?s)\`$convChild = @'\r?\n(.*?)\r?\n'@") {
-    [void][System.Management.Automation.Language.Parser]::ParseInput($matches[1], [ref]$tokens, [ref]$errs)
-    if ($errs.Count) { $errs | ForEach-Object { Write-Host "convChild : $_" }; throw 'PowerShell parse errors' }
 }
 Write-Host '> PowerShell syntax OK'
 

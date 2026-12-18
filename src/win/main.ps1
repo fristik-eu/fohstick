@@ -196,9 +196,9 @@ $form.Controls.AddRange(@($pageConv, $pageFmt))
 
 # ===== Convert =====
 $cFiles = New-Card $pageConv 'card_files' 16 14 568 252
-[void](New-Lbl $cFiles 'files_hint_win' 14 32 540 18 'sub')
+[void](New-Lbl $cFiles 'files_hint_win' 14 30 540 34 'sub')
 $list = New-Object System.Windows.Forms.ListBox
-$list.Location = '14,56'; $list.Size = '540,140'; $list.Tag = 'input'; $list.BorderStyle = 'FixedSingle'
+$list.Location = '14,66'; $list.Size = '540,132'; $list.Tag = 'input'; $list.BorderStyle = 'FixedSingle'
 $list.HorizontalScrollbar = $true; $list.SelectionMode = 'MultiExtended'; $list.AllowDrop = $true; $list.Font = $font
 $cFiles.Controls.Add($list)
 $btnAdd = New-Btn $cFiles 'btn_add' 14 206 172 34 'secondary' '+  '
@@ -356,7 +356,7 @@ $themeCombo.Add_SelectedIndexChanged({
 function Update-ConvStatus { $convStatus.Text = TF 'files_count' $list.Items.Count '' }
 function Add-Paths($paths) {
     foreach ($p in $paths) {
-        if ((Test-Path -LiteralPath $p -PathType Leaf) -and ($p -match '\.(mp3|wav|flac|aif|aiff|aifc|m4a|aac)$') -and -not $list.Items.Contains($p)) { [void]$list.Items.Add($p) }
+        if ((Test-Path -LiteralPath $p -PathType Leaf) -and -not $list.Items.Contains($p)) { [void]$list.Items.Add($p) }
     }
     Update-ConvStatus
 }
@@ -366,7 +366,7 @@ $list.Add_DragEnter($onEnter); $list.Add_DragDrop($onDrop)
 $pageConv.Add_DragEnter($onEnter); $pageConv.Add_DragDrop($onDrop)
 $btnAdd.Add_Click({
     $dlg = New-Object System.Windows.Forms.OpenFileDialog
-    $dlg.Filter = 'Audio (MP3, WAV, FLAC, AIFF, AAC/M4A)|*.mp3;*.wav;*.flac;*.aif;*.aiff;*.aifc;*.m4a;*.aac|' + (T 'all_files') + ' (*.*)|*.*'
+    $dlg.Filter = (T 'audio_files') + '|*.mp3;*.wav;*.flac;*.aif;*.aiff;*.aifc;*.m4a;*.m4b;*.aac;*.wma;*.ogg;*.oga;*.opus;*.webm;*.weba;*.mka;*.mkv;*.mp4;*.m4v;*.mov;*.ac3;*.eac3;*.dts;*.ape;*.wv;*.tta;*.mp2;*.mpa;*.amr;*.caf;*.au;*.w64;*.rf64;*.3gp|' + (T 'all_files') + ' (*.*)|*.*'
     $dlg.Multiselect = $true; $dlg.Title = T 'choose_audio'
     if ($dlg.ShowDialog($form) -eq 'OK') { Add-Paths $dlg.FileNames }
 })
@@ -586,16 +586,22 @@ function Show-Update {
 $updateLink.Add_LinkClicked({ Start-Process $script:updateUrl })
 
 function Start-RemoteFetch {
-    $ad = $appDir -replace "'", "''"
-    $cmd = "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; " +
-           "try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 8 -Uri '$URL_CONSOLES' -OutFile '$ad\consoles.new' } catch {}; " +
-           "try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 8 -Uri '$URL_VERSION' -OutFile '$ad\version.new' } catch {}"
-    $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
     try {
-        $psi = New-Object System.Diagnostics.ProcessStartInfo
-        $psi.FileName = 'powershell.exe'; $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $enc"
-        $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
-        [void][System.Diagnostics.Process]::Start($psi)
+        $rs = [powershell]::Create()
+        [void]$rs.AddScript({
+            param($u1, $u2, $d)
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            foreach ($pair in @(@($u1, 'consoles.new'), @($u2, 'version.new'))) {
+                try {
+                    $wc = New-Object System.Net.WebClient
+                    $wc.Encoding = [Text.Encoding]::UTF8
+                    $txt = $wc.DownloadString($pair[0])
+                    [IO.File]::WriteAllText((Join-Path $d $pair[1]), $txt, (New-Object System.Text.UTF8Encoding $false))
+                } catch {}
+            }
+        }).AddArgument($URL_CONSOLES).AddArgument($URL_VERSION).AddArgument($appDir)
+        $script:fetchPs = $rs
+        $script:fetchHandle = $rs.BeginInvoke()
     } catch {}
 }
 function Check-Remote {

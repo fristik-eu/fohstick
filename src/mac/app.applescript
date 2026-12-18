@@ -508,11 +508,11 @@ on buildUI()
 
 	-- ===== Convert =====
 	set c1 to my card(v1, "card_files", 10, 300, 540, 240)
-	my lbl(c1, "files_hint_mac", 14, 190, 512, 18, 12, false, true)
-	set sv to current application's NSScrollView's alloc()'s initWithFrame:{{12, 54}, {516, 132}}
+	my lbl(c1, "files_hint_mac", 14, 172, 512, 34, 12, false, true)
+	set sv to current application's NSScrollView's alloc()'s initWithFrame:{{12, 52}, {516, 116}}
 	sv's setHasVerticalScroller:true
 	sv's setBorderType:2
-	set listView to current application's NSTextView's alloc()'s initWithFrame:{{0, 0}, {500, 132}}
+	set listView to current application's NSTextView's alloc()'s initWithFrame:{{0, 0}, {500, 116}}
 	listView's setEditable:false
 	listView's setTextContainerInset:{6, 6}
 	sv's setDocumentView:listView
@@ -633,7 +633,7 @@ end updateList
 
 on addFiles:sender
 	try
-		set f to choose file with prompt (my tr("choose_audio")) of type {"public.audio", "public.mp3", "com.microsoft.waveform-audio", "org.xiph.flac", "public.aiff-audio", "public.aifc-audio", "com.apple.m4a-audio", "public.aac-audio", "public.mpeg-4-audio"} with multiple selections allowed
+		set f to choose file with prompt (my tr("choose_audio")) with multiple selections allowed
 	on error
 		return
 	end try

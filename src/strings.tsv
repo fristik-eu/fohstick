@@ -1,5 +1,5 @@
 key	sk	en
-subtitle	audio → WAV  ·  USB pre mixpult	audio → WAV  ·  USB for mixing consoles
+subtitle	akýkoľvek zvuk → WAV  ·  USB pre mixpult	any audio → WAV  ·  USB for mixing consoles
 tab_conv	Convert	Convert
 tab_fmt	Format	Format
 lang	Jazyk	Language
@@ -8,8 +8,8 @@ theme_light	Svetlý	Light
 theme_dark	Tmavý	Dark
 update_avail	⬆ Nová verzia %1 – stiahnuť	⬆ New version %1 – download
 card_files	Súbory	Files
-files_hint_mac	MP3, WAV, FLAC, AIFF, AAC/M4A – pridaj tlačidlom alebo pretiahni na ikonu apky	MP3, WAV, FLAC, AIFF, AAC/M4A – add with the button or drop onto the app icon
-files_hint_win	MP3, WAV, FLAC, AIFF, AAC/M4A – pridaj tlačidlom alebo pretiahni sem	MP3, WAV, FLAC, AIFF, AAC/M4A – add with the button or drop here
+files_hint_mac	Akýkoľvek zvuk alebo video – MP3, WAV, FLAC, AIFF, M4A, WMA, OGG, Opus, WebM… – pridaj tlačidlom alebo pretiahni na ikonu apky	Any audio or video – MP3, WAV, FLAC, AIFF, M4A, WMA, OGG, Opus, WebM… – add with the button or drop onto the app icon
+files_hint_win	Akýkoľvek zvuk alebo video – MP3, WAV, FLAC, AIFF, M4A, WMA, OGG, Opus, WebM… – pridaj tlačidlom alebo pretiahni sem	Any audio or video – MP3, WAV, FLAC, AIFF, M4A, WMA, OGG, Opus, WebM… – add with the button or drop here
 files_empty	(zatiaľ žiadne súbory)	(no files yet)
 btn_add	Pridať súbory…	Add files…
 btn_remove	Odobrať vybrané	Remove selected
@@ -28,7 +28,7 @@ converting	Prevádzam %1 / %2…	Converting %1 / %2…
 conv_done	Hotovo ✓  %1 OK	Done ✓  %1 OK
 conv_failed_n	, %1 sa nepodarilo	, %1 failed
 conv_failed_list	Tieto súbory sa nepodarilo previesť:	These files could not be converted:
-choose_audio	Vyber audio súbory (MP3, WAV, FLAC, AIFF, AAC/M4A)	Choose audio files (MP3, WAV, FLAC, AIFF, AAC/M4A)
+choose_audio	Vyber audio alebo video súbory	Choose audio or video files
 all_files	Všetky súbory	All files
 card_usb	USB disk	USB drive
 usb_intro	Naformátuje USB podľa požiadaviek pultu alebo podľa tvojho nastavenia.	Formats a USB drive to your console's requirements or to your own settings.
@@ -99,3 +99,5 @@ err_ah_min	Allen & Heath potrebuje disk aspoň 2 GB.	Allen & Heath requires a dr
 err_fs	Neznámy súborový systém.	Unknown file system.
 err_no_letter	Disku sa nepodarilo priradiť písmeno jednotky.	Could not assign a drive letter.
 err_cmd	Systémová chyba: %1	System error: %1
+audio_files	Audio a video	Audio and video
+ffmpeg_missing	Chýba ffmpeg.exe vedľa FOHstick.exe – rozbaľ celý zip.	ffmpeg.exe is missing next to FOHstick.exe – extract the whole zip.

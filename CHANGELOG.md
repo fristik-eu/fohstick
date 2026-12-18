@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0] – 2026-12-18
+
+**Convert opens (almost) anything**
+- New built-in decoder (small audio-only FFmpeg): MP3, WAV, FLAC, AIFF, M4A/AAC, ALAC, **WMA, OGG Vorbis, Opus, WebM**, AC3/E-AC3, DTS, APE, WavPack, TTA, MP2, AMR, CAF, W64 – and the audio track of video files (MP4, MOV, MKV, WebM)
+- The real format is detected from the file content, not the extension – e.g. a WebM file named `.mp3` converts fine
+- High-quality resampling with dither when reducing to 16 bit
+- Windows: conversion runs `ffmpeg.exe` directly; the GitHub update check runs inside the app – no hidden helper processes (fewer antivirus false alarms)
+
 ## [1.0.1] – 2026-11-24
 
 - **macOS:** fixed live language switching (SK / EN) – texts now update immediately.

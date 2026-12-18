@@ -10,6 +10,27 @@ permissions:
   contents: write
 
 jobs:
+  ffmpeg-win:
+    name: FFmpeg for Windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: build/out/win/ffmpeg.exe
+          key: ffmpeg-win-7.1.1-${{ hashFiles('build/ffmpeg.sh') }}
+      - name: Build FFmpeg (mingw-w64 cross)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq mingw-w64 > /dev/null
+          git clone --depth 1 -b n7.1.1 https://github.com/FFmpeg/FFmpeg /tmp/ffsrc
+          bash build/ffmpeg.sh win64 /tmp/ffsrc build/out/win/ffmpeg.exe
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ffmpeg-win
+          path: build/out/win/ffmpeg.exe
+
   mac:
     name: macOS (.dmg)
     runs-on: macos-15-intel
@@ -19,7 +40,24 @@ jobs:
         id: v
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "ver=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"; else echo "ver=" >> "$GITHUB_OUTPUT"; fi
-      - name: Build
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: build/out/mac/ffmpeg
+          key: ffmpeg-mac-7.1.1-${{ hashFiles('build/ffmpeg.sh') }}
+      - name: Build FFmpeg (arm64 + x86_64 → universal)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 -b n7.1.1 https://github.com/FFmpeg/FFmpeg /tmp/ffsrc
+          bash build/ffmpeg.sh mac-arm64 /tmp/ffsrc /tmp/ff/ffmpeg-arm64
+          bash build/ffmpeg.sh mac-x86_64 /tmp/ffsrc /tmp/ff/ffmpeg-x86_64
+          mkdir -p build/out/mac
+          lipo -create -output build/out/mac/ffmpeg /tmp/ff/ffmpeg-arm64 /tmp/ff/ffmpeg-x86_64
+      - name: Test FFmpeg
+        run: |
+          file build/out/mac/ffmpeg
+          python3 build/smoke_test.py build/out/mac/ffmpeg
+      - name: Build app
         run: bash build/build_mac.sh ${{ steps.v.outputs.ver }}
       - uses: actions/upload-artifact@v5
         with:
@@ -28,6 +66,7 @@ jobs:
 
   windows:
     name: Windows (.zip)
+    needs: ffmpeg-win
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
@@ -38,6 +77,12 @@ jobs:
           if ($env:GITHUB_REF -like 'refs/tags/v*') { "ver=$($env:GITHUB_REF_NAME.TrimStart('v'))" >> $env:GITHUB_OUTPUT } else { "ver=" >> $env:GITHUB_OUTPUT }
       - name: Generate
         run: python build/gen.py ${{ steps.v.outputs.ver }}
+      - uses: actions/download-artifact@v5
+        with:
+          name: ffmpeg-win
+          path: build/out/win
+      - name: Test FFmpeg
+        run: python build/smoke_test.py build/out/win/ffmpeg.exe
       - name: Build
         shell: powershell
         run: |

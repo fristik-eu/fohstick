@@ -1,7 +1,7 @@
 {
-  "latest": "1.0.1",
-  "date": "2026-11-24",
+  "latest": "1.1.0",
+  "date": "2026-12-18",
   "url": "https://github.com/fristik-eu/fohstick/releases/latest",
-  "notes_sk": "Oprava prepínania jazyka na macOS.",
-  "notes_en": "Fixed language switching on macOS."
+  "notes_sk": "Convert otvorí akýkoľvek zvukový formát (WMA, OGG, Opus, WebM, …).",
+  "notes_en": "Convert opens any audio format (WMA, OGG, Opus, WebM, …)."
 }
