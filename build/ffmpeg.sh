@@ -8,7 +8,9 @@
 # Only FFmpeg's own (built-in) code is enabled – no external libraries and
 # no --enable-gpl, so the resulting binary is LGPL-2.1-or-later.
 set -euo pipefail
-TARGET="$1"; SRC="$2"; OUT="$3"
+TARGET="$1"; SRC="$(cd "$2" && pwd)"; OUT="$3"
+mkdir -p "$(dirname "$OUT")"
+OUT="$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")"
 JOBS="$( (nproc || sysctl -n hw.ncpu) 2>/dev/null || echo 2)"
 
 COMMON=(
