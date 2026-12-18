@@ -56,9 +56,7 @@ except ImportError:
     ico = open(p('assets', 'fohstick.ico'), 'rb').read()
     open(p('build', 'out', 'win', 'fohstick.ico'), 'wb').write(ico)
 
-from PIL import Image as _I
-_b = io.BytesIO(); _I.open(p('assets','icon.png')).convert('RGBA').resize((96, 96), _I.LANCZOS).save(_b, 'PNG')
-hdr_b64 = base64.b64encode(_b.getvalue()).decode()
+hdr_b64 = base64.b64encode(open(p('assets', 'icon-96.png'), 'rb').read()).decode()
 l10n_ps = '@{\n' + '\n'.join('    %s = @(%s, %s)' % (psq(k), psq(sk), psq(en)) for k, sk, en in rows) + '\n}'
 cons_json = json.dumps({'schema': 1, 'consoles': consoles}, ensure_ascii=False, indent=1)
 fat = read('src', 'win', 'fat32.cs').strip('\n')
