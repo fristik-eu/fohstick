@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.2] – 2026-12-18
+
+- Windows: fixed all labels showing raw keys (a variable name clash in the script)
+- Disclaimer: formatting = complete erase of the USB drive; author not responsible for data loss or damage – shown in the app (both languages), in the confirmation dialog, installer, LICENSE and README
+- Installer: app logo on the wizard pages
+
 ## [1.1.1] – 2026-12-18
 
 - **Windows: proper installer** `FOHstick-x.y.z-Setup.exe` – installs the app with FFmpeg inside, Start menu + desktop shortcut, uninstaller (no admin rights needed). The `.zip` is still available.

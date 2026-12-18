@@ -572,7 +572,7 @@ on buildUI()
 		formatBtn's setBezelColor:(current application's NSColor's systemRedColor())
 	end try
 	set usbStatus to my lbl(v2, "", 12, 74, 536, 44, 12, false, true)
-	my lbl(v2, "warn_mac", 12, 16, 536, 36, 11, false, true)
+	my lbl(v2, "warn_mac", 12, 6, 536, 54, 10, false, true)
 
 	-- ===== Pätička (majiteľ) =====
 	try

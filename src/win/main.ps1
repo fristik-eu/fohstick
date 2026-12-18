@@ -13,7 +13,7 @@ $URL_VERSION  = 'https://raw.githubusercontent.com/fristik-eu/fohstick/main/data
 $URL_RELEASES = 'https://github.com/fristik-eu/fohstick/releases/latest'
 
 # ================= Texty (SK / EN) =================
-$script:I18N = @@L10N@@
+$LANGTXT = @@L10N@@
 
 # ================= Vstavaný zoznam pultov =================
 $builtinConsoles = @'
@@ -53,7 +53,7 @@ function Save-Prefs {
 }
 
 function T([string]$k) {
-    if ($script:I18N.ContainsKey($k)) { if ($script:lang -eq 'en') { return $script:I18N[$k][1] } else { return $script:I18N[$k][0] } }
+    if ($LANGTXT.ContainsKey($k)) { if ($script:lang -eq 'en') { return $LANGTXT[$k][1] } else { return $LANGTXT[$k][0] } }
     return $k
 }
 function TF([string]$k, $a1, $a2) { return ((T $k) -replace '%1', [string]$a1) -replace '%2', [string]$a2 }
@@ -253,7 +253,7 @@ $usbBar.Location = '16,422'; $usbBar.Size = '350,18'; $usbBar.Minimum = 0; $usbB
 $pageFmt.Controls.Add($usbBar)
 $btnGo = New-Btn $pageFmt 'btn_format' 384 410 200 46 'danger' '⚠  '
 $usbStatus = New-Lbl $pageFmt '' 16 466 568 44 'sub'
-[void](New-Lbl $pageFmt 'warn_win' 16 516 568 40 'sub' 8.5)
+[void](New-Lbl $pageFmt 'warn_win' 16 506 568 64 'sub' 8.5)
 
 # ---------- Pätička ----------
 $footer = New-Object System.Windows.Forms.Panel

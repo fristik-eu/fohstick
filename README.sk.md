@@ -12,6 +12,8 @@
 
 ---
 
+> **⚠ Upozornenie:** formátovanie USB znamená **kompletné premazanie** – všetky dáta sa nenávratne stratia. Používaš na vlastné riziko; fristik.eu nezodpovedá za stratu dát ani poškodenie USB.
+
 ## Dve veci, ktoré robíš pred každou akciou – v jednej apke
 
 Niekto ti donesie MP3 na hudbu pred koncertom. Pult chce **WAV 48 kHz**. Tvoje USB má exFAT, 64 GB a pult ho nevidí.

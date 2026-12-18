@@ -20,6 +20,8 @@ DisableProgramGroupPage=yes
 OutputDir=..\dist
 OutputBaseFilename=FOHstick-{#AppVersion}-Setup
 SetupIconFile=out\win\fohstick.ico
+WizardImageFile=..\assets\installer-wizard.bmp
+WizardSmallImageFile=..\assets\installer-small.bmp
 UninstallDisplayIcon={app}\FOHstick.exe
 LicenseFile=..\LICENSE
 Compression=lzma2/max
@@ -34,6 +36,9 @@ VersionInfoDescription=FOHstick installer
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Messages]
+WelcomeLabel2=This will install FOHstick on your computer.%n%nIMPORTANT: formatting a USB drive with FOHstick means a COMPLETE ERASE of that drive - all data on it is permanently lost. You use the formatter at your own risk; fristik.eu is not responsible for data loss or damage to USB drives.
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"

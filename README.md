@@ -12,6 +12,8 @@
 
 ---
 
+> **⚠ Disclaimer:** formatting a USB drive means a **complete erase** – all data on it is permanently lost. Use at your own risk; fristik.eu is not responsible for data loss or damage to USB drives.
+
 ## The two jobs you do before every show – in one app
 
 Someone hands you an MP3 for the walk-in music. The desk wants **WAV at 48 kHz**. Your USB stick is exFAT, 64 GB, and the console refuses to see it.
