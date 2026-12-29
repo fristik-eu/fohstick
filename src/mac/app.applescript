@@ -49,6 +49,11 @@ property usbStatus : missing value
 property usbBar : missing value
 property isBusy : false
 property diskIds : {}
+property styleBoxes : {}
+property navBtns : {}
+property brandLbl : missing value
+property footW1 : missing value
+property footW2 : missing value
 
 -- ================= Štart =================
 on run
@@ -199,6 +204,7 @@ on card(pv, k, x, y, w, h)
 	bx's setFillColor:(current application's NSColor's controlBackgroundColor())
 	bx's setContentViewMargins:{0, 0}
 	pv's addSubview:bx
+	set end of styleBoxes to {bx, "card"}
 	set cvw to bx's contentView()
 	if k is not "" then my lbl(cvw, k, 14, h - 28, w - 28, 18, 12, true, true)
 	return cvw
@@ -256,6 +262,152 @@ on savePrefs()
 	ud's setObject:themeMode forKey:"theme"
 end savePrefs
 
+-- ================= Vzhľad (podľa OneShow) =================
+on isDark()
+	try
+		if themeMode is "dark" then return true
+		if themeMode is "light" then return false
+		set st to current application's NSUserDefaults's standardUserDefaults()'s stringForKey:"AppleInterfaceStyle"
+		if st is not missing value and (st as text) is "Dark" then return true
+	end try
+	return false
+end isDark
+
+on rgb(r, g, b)
+	return current application's NSColor's colorWithSRGBRed:(r / 255) green:(g / 255) blue:(b / 255) alpha:1
+end rgb
+
+on pick(dk, lt)
+	if my isDark() then return my rgb(item 1 of dk, item 2 of dk, item 3 of dk)
+	return my rgb(item 1 of lt, item 2 of lt, item 3 of lt)
+end pick
+
+on cBg()
+	return my pick({11, 12, 16}, {230, 233, 238})
+end cBg
+on cPanel()
+	return my pick({21, 23, 29}, {255, 255, 255})
+end cPanel
+on cRaised()
+	return my pick({46, 50, 60}, {213, 217, 224})
+end cRaised
+on cLine()
+	return my pick({38, 42, 51}, {218, 221, 227})
+end cLine
+on cWell()
+	return my pick({7, 8, 11}, {255, 255, 255})
+end cWell
+on cYellow()
+	return my rgb(255, 196, 0)
+end cYellow
+on cAccent()
+	return my pick({255, 196, 0}, {125, 87, 0})
+end cAccent
+on cInk()
+	return my rgb(11, 12, 16)
+end cInk
+on cRed()
+	return my pick({255, 156, 156}, {189, 35, 35})
+end cRed
+on cRedBack()
+	return my pick({50, 24, 25}, {251, 224, 224})
+end cRedBack
+
+on flatBox(pv, x, y, w, h, rl)
+	set bx to current application's NSBox's alloc()'s initWithFrame:{{x, y}, {w, h}}
+	bx's setBoxType:4
+	bx's setTitlePosition:0
+	bx's setBorderWidth:0
+	bx's setCornerRadius:0
+	bx's setContentViewMargins:{0, 0}
+	pv's addSubview:bx
+	set end of styleBoxes to {bx, rl}
+	return bx
+end flatBox
+
+on colorTitle(b, col, sz)
+	try
+		set fnt to current application's NSFont's boldSystemFontOfSize:sz
+		set d to current application's NSDictionary's dictionaryWithObjects:{col, fnt} forKeys:{current application's NSForegroundColorAttributeName, current application's NSFontAttributeName}
+		set a to current application's NSAttributedString's alloc()'s initWithString:(b's title()) attributes:d
+		b's setAttributedTitle:a
+	end try
+end colorTitle
+
+on restyle()
+	try
+		theWindow's setBackgroundColor:(my cBg())
+	end try
+	repeat with e in styleBoxes
+		try
+			set bx to item 1 of e
+			set rl to item 2 of e
+			if rl is "card" then
+				bx's setFillColor:(my cPanel())
+				bx's setBorderColor:(my cLine())
+			else
+				bx's setFillColor:(my cPanel())
+			end if
+		end try
+	end repeat
+	try
+		listView's setBackgroundColor:(my cWell())
+	end try
+	try
+		convertBtn's setBezelColor:(my cYellow())
+		convertBtn's setContentTintColor:(my cInk())
+		my colorTitle(convertBtn, my cInk(), 14)
+	end try
+	try
+		formatBtn's setBezelColor:(my cRedBack())
+		formatBtn's setContentTintColor:(my cRed())
+		my colorTitle(formatBtn, my cRed(), 14)
+	end try
+	try
+		updateBtn's setContentTintColor:(my cAccent())
+	end try
+	try
+		set idx to (tabView's indexOfTabViewItem:(tabView's selectedTabViewItem())) as integer
+	on error
+		set idx to 0
+	end try
+	repeat with i from 1 to count of navBtns
+		try
+			set nb to item i of navBtns
+			if (i - 1) is idx then
+				nb's setBordered:true
+				nb's setBezelColor:(my cRaised())
+				my colorTitle(nb, my cAccent(), 13)
+			else
+				nb's setBordered:false
+				my colorTitle(nb, current application's NSColor's secondaryLabelColor(), 13)
+			end if
+		end try
+	end repeat
+	try
+		set fnt to current application's NSFont's boldSystemFontOfSize:22
+		set d1 to current application's NSDictionary's dictionaryWithObjects:{current application's NSColor's labelColor(), fnt} forKeys:{current application's NSForegroundColorAttributeName, current application's NSFontAttributeName}
+		set d2 to current application's NSDictionary's dictionaryWithObjects:{my cYellow(), fnt} forKeys:{current application's NSForegroundColorAttributeName, current application's NSFontAttributeName}
+		set ms to current application's NSMutableAttributedString's alloc()'s init()
+		ms's appendAttributedString:(current application's NSAttributedString's alloc()'s initWithString:"FOH" attributes:d1)
+		ms's appendAttributedString:(current application's NSAttributedString's alloc()'s initWithString:"stick" attributes:d2)
+		brandLbl's setAttributedStringValue:ms
+	end try
+	repeat with wRef in {footW1, footW2}
+		try
+			(contents of wRef)'s setContentTintColor:(my cAccent())
+		end try
+	end repeat
+end restyle
+
+on navClicked:sender
+	try
+		set t to (sender's tag()) as integer
+		tabView's selectTabViewItemAtIndex:t
+		my restyle()
+	end try
+end navClicked:
+
 on applyTheme()
 	try
 		if themeMode is "light" then
@@ -265,6 +417,9 @@ on applyTheme()
 		else
 			current application's NSApp's setAppearance:(missing value)
 		end if
+	end try
+	try
+		my restyle()
 	end try
 end applyTheme
 
@@ -312,6 +467,7 @@ on applyLang()
 	my applyMode(false)
 	my loadDisks()
 	my showUpdate()
+	my restyle()
 end applyLang
 
 -- ================= Dáta z GitHubu =================
@@ -448,6 +604,8 @@ on buildUI()
 	my applyTheme()
 	my loadCachedConsoles()
 	set i18n to {}
+	set styleBoxes to {}
+	set navBtns to {}
 
 	set theWindow to current application's NSWindow's alloc()'s initWithContentRect:{{0, 0}, {600, 700}} styleMask:7 backing:2 defer:false
 	theWindow's setTitle:"FOHstick – fristik.eu"
@@ -456,12 +614,14 @@ on buildUI()
 	set cv to theWindow's contentView()
 
 	-- Hlavička
+	my flatBox(cv, 0, 600, 600, 100, "bar")
+	my flatBox(cv, 0, 0, 600, 34, "bar")
 	try
 		set appIcon to current application's NSImageView's imageViewWithImage:(current application's NSApp's applicationIconImage())
 		appIcon's setFrame:{{18, 640}, {48, 48}}
 		cv's addSubview:appIcon
 	end try
-	my lbl(cv, "=FOHstick", 74, 662, 260, 26, 22, true, false)
+	set brandLbl to my lbl(cv, "=FOHstick", 74, 662, 260, 26, 22, true, false)
 	my lbl(cv, "subtitle", 75, 642, 330, 18, 12, false, true)
 	set langPopup to current application's NSPopUpButton's alloc()'s initWithFrame:{{420, 660}, {80, 26}} pullsDown:false
 	langPopup's addItemsWithTitles:{"SK", "EN"}
@@ -490,7 +650,10 @@ on buildUI()
 	updateBtn's setHidden:true
 	cv's addSubview:updateBtn
 
-	set tabView to current application's NSTabView's alloc()'s initWithFrame:{{10, 34}, {580, 600}}
+	set tabView to current application's NSTabView's alloc()'s initWithFrame:{{10, 34}, {580, 566}}
+	try
+		tabView's setTabViewType:6
+	end try
 	cv's addSubview:tabView
 	set t1 to current application's NSTabViewItem's alloc()'s initWithIdentifier:"conv"
 	t1's setLabel:(my tr("tab_conv"))
@@ -500,6 +663,15 @@ on buildUI()
 	my reg(t2, "tab_fmt", "tab")
 	tabView's addTabViewItem:t1
 	tabView's addTabViewItem:t2
+	repeat with i from 0 to 1
+		set nk to item (i + 1) of {"tab_conv", "tab_fmt"}
+		set nbt to my btn(cv, nk, "navClicked:", 16 + i * 140, 606, 130, 30)
+		nbt's setTag:i
+		try
+			nbt's setBezelStyle:1
+		end try
+		set end of navBtns to nbt
+	end repeat
 	set cr to tabView's contentRect()
 	set v1 to current application's NSView's alloc()'s initWithFrame:cr
 	set v2 to current application's NSView's alloc()'s initWithFrame:cr
@@ -587,9 +759,11 @@ on buildUI()
 		end try
 		cv's addSubview:iv
 	end try
-	my lbl(cv, "=© 2026 fristik.eu", 50, 10, 120, 16, 11, false, true)
-	set w1 to my btn(cv, "=fristik.eu", "openWeb:", 165, 8, 70, 20)
-	set w2 to my btn(cv, "=apps@fristik.eu", "openMail:", 240, 8, 110, 20)
+	my lbl(cv, "=owner", 50, 10, 44, 16, 11, false, true)
+	set w1 to my btn(cv, "=fristik.eu", "openWeb:", 90, 8, 70, 20)
+	set w2 to my btn(cv, "=apps@fristik.eu", "openMail:", 162, 8, 110, 20)
+	set footW1 to w1
+	set footW2 to w2
 	repeat with wRef in {w1, w2}
 		set w to contents of wRef
 		(w's setBordered:false)
@@ -608,6 +782,7 @@ on buildUI()
 	my updateList()
 	my applyMode(true)
 	my loadDisks()
+	my restyle()
 	theWindow's |center|()
 	theWindow's makeKeyAndOrderFront:me
 	my startRemoteFetch()

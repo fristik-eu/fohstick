@@ -1,7 +1,7 @@
 {
-  "latest": "1.1.2",
+  "latest": "1.2.0",
   "date": "2026-12-18",
   "url": "https://github.com/fristik-eu/fohstick/releases/latest",
-  "notes_sk": "Windows: nový inštalátor, opravené logo a texty.",
-  "notes_en": "Windows: new installer, fixed logo and texts."
+  "notes_sk": "Nový vzhľad v štýle OneShow: tmavý/svetlý, žltý akcent, navigácia v hlavičke.",
+  "notes_en": "New OneShow-style look: dark/light, yellow accent, header navigation."
 }

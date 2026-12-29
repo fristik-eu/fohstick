@@ -89,12 +89,14 @@ public static extern int DwmSetWindowAttribute(System.IntPtr hwnd, int attr, ref
 
 function C($r, $g, $b) { [System.Drawing.Color]::FromArgb($r, $g, $b) }
 $palettes = @{
-    light = @{ bg = (C 246 246 248); card = (C 255 255 255); text = (C 24 24 28); sub = (C 104 104 114); border = (C 222 222 228)
-               input = (C 255 255 255); btn = (C 240 240 244); btnHover = (C 226 226 232); hdr = (C 24 25 29); hdrText = (C 255 255 255); hdrSub = (C 170 172 180)
-               navOff = (C 44 45 51); accent = (C 0 120 212); accentHover = (C 0 100 180); danger = (C 214 48 48); dangerHover = (C 180 36 36); link = (C 0 102 204) }
-    dark  = @{ bg = (C 28 29 33); card = (C 38 39 44); text = (C 236 236 240); sub = (C 158 160 170); border = (C 58 60 68)
-               input = (C 48 49 56); btn = (C 54 56 63); btnHover = (C 68 70 78); hdr = (C 16 17 20); hdrText = (C 255 255 255); hdrSub = (C 150 152 160)
-               navOff = (C 36 37 43); accent = (C 30 136 229); accentHover = (C 20 110 200); danger = (C 214 48 48); dangerHover = (C 180 36 36); link = (C 110 170 255) }
+    light = @{ bg = (C 230 233 238); card = (C 255 255 255); text = (C 21 23 28); sub = (C 82 88 99); border = (C 218 221 227)
+               input = (C 255 255 255); btn = (C 213 217 224); btnHover = (C 197 202 211); hdr = (C 255 255 255); hdrText = (C 21 23 28); hdrSub = (C 82 88 99)
+               navOff = (C 255 255 255); navOn = (C 213 217 224); navText = (C 125 87 0); yellow = (C 255 196 0); yellowHover = (C 255 210 51); ink = (C 11 12 16)
+               accent = (C 255 196 0); accentHover = (C 255 210 51); danger = (C 251 224 224); dangerHover = (C 246 205 205); dangerText = (C 189 35 35); link = (C 37 99 201) }
+    dark  = @{ bg = (C 11 12 16); card = (C 21 23 29); text = (C 244 242 238); sub = (C 180 185 194); border = (C 38 42 51)
+               input = (C 7 8 11); btn = (C 46 50 60); btnHover = (C 62 67 80); hdr = (C 21 23 29); hdrText = (C 244 242 238); hdrSub = (C 180 185 194)
+               navOff = (C 21 23 29); navOn = (C 46 50 60); navText = (C 255 196 0); yellow = (C 255 196 0); yellowHover = (C 255 210 51); ink = (C 11 12 16)
+               accent = (C 255 196 0); accentHover = (C 255 210 51); danger = (C 50 24 25); dangerHover = (C 69 32 34); dangerText = (C 255 156 156); link = (C 138 180 248) }
 }
 function Is-SystemDark {
     try { return ((Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) } catch { return $false }
@@ -176,7 +178,9 @@ $hdrIcon = New-Object System.Windows.Forms.PictureBox
 try { $hdrIcon.Image = [System.Drawing.Image]::FromStream((New-Object System.IO.MemoryStream(,$hdrBytes))) } catch {}
 $hdrIcon.SizeMode = 'Zoom'; $hdrIcon.Location = '16,12'; $hdrIcon.Size = '48,48'; $hdrIcon.BackColor = [System.Drawing.Color]::Transparent
 $header.Controls.Add($hdrIcon)
-$hdrTitle = New-Lbl $header '=FOHstick' 72 10 260 32 'hdrText' 17 -Bold
+$hdrTitle = New-Lbl $header '=FOH' 72 10 54 32 'hdrText' 17 -Bold
+$hdrTitle2 = New-Lbl $header '=stick' 117 10 120 32 'brand' 17 -Bold
+try { $hdrTitle.AutoSize = $true; $hdrTitle2.Location = New-Object System.Drawing.Point((72 + [System.Windows.Forms.TextRenderer]::MeasureText('FOH', $hdrTitle.Font).Width - 9), 10) } catch {}
 $hdrSub = New-Lbl $header 'subtitle' 74 42 330 18 'hdrSub' 9
 $langCombo = New-Combo $header @('SK', 'EN') 420 16 64
 if ($script:lang -eq 'en') { $langCombo.SelectedIndex = 1 }
@@ -257,18 +261,18 @@ $usbStatus = New-Lbl $pageFmt '' 16 466 568 44 'sub'
 
 # ---------- Pätička ----------
 $footer = New-Object System.Windows.Forms.Panel
-$footer.Location = '0,682'; $footer.Size = '600,38'; $footer.Tag = 'page'
+$footer.Location = '0,682'; $footer.Size = '600,38'; $footer.Tag = 'hdr'
 $form.Controls.Add($footer)
 $logoBox = New-Object System.Windows.Forms.PictureBox
 try { $logoBox.Image = [System.Drawing.Image]::FromStream((New-Object System.IO.MemoryStream(,$logoBytes))) } catch {}
 $logoBox.SizeMode = 'Zoom'; $logoBox.Location = '16,8'; $logoBox.Size = '28,22'; $logoBox.BackColor = [System.Drawing.Color]::Transparent
 $footer.Controls.Add($logoBox)
-[void](New-Lbl $footer '=© 2026 fristik.eu' 46 12 110 18 'sub')
+[void](New-Lbl $footer '=owner' 46 12 44 18 'sub')
 $lnkWeb = New-Object System.Windows.Forms.LinkLabel
-$lnkWeb.Text = 'fristik.eu'; $lnkWeb.Location = '158,12'; $lnkWeb.Size = '70,18'; $lnkWeb.Tag = 'link'; $lnkWeb.BackColor = [System.Drawing.Color]::Transparent
+$lnkWeb.Text = 'fristik.eu'; $lnkWeb.Location = '86,12'; $lnkWeb.Size = '70,18'; $lnkWeb.Tag = 'link'; $lnkWeb.BackColor = [System.Drawing.Color]::Transparent
 $lnkWeb.Add_LinkClicked({ Start-Process 'https://fristik.eu' })
 $lnkMail = New-Object System.Windows.Forms.LinkLabel
-$lnkMail.Text = 'apps@fristik.eu'; $lnkMail.Location = '230,12'; $lnkMail.Size = '120,18'; $lnkMail.Tag = 'link'; $lnkMail.BackColor = [System.Drawing.Color]::Transparent
+$lnkMail.Text = 'apps@fristik.eu'; $lnkMail.Location = '158,12'; $lnkMail.Size = '120,18'; $lnkMail.Tag = 'link'; $lnkMail.BackColor = [System.Drawing.Color]::Transparent
 $lnkMail.Add_LinkClicked({ Start-Process 'mailto:apps@fristik.eu' })
 $footer.Controls.AddRange(@($lnkWeb, $lnkMail))
 $verLbl = New-Lbl $footer ('=v' + $APP_VERSION) 480 12 104 18 'sub'
@@ -288,11 +292,12 @@ function Paint-Tree($ctrl, $pal) {
             'hdrText'  { $c.ForeColor = $pal.hdrText }
             'hdrSub'   { $c.ForeColor = $pal.hdrSub }
             'input'    { $c.BackColor = $pal.input; $c.ForeColor = $pal.text }
-            'link'     { $c.LinkColor = $pal.link; $c.ActiveLinkColor = $pal.link; $c.VisitedLinkColor = $pal.link }
-            'update'   { $c.LinkColor = [System.Drawing.Color]::Orange; $c.ActiveLinkColor = [System.Drawing.Color]::Orange }
+            'link'     { $c.LinkColor = $pal.navText; $c.ActiveLinkColor = $pal.navText; $c.VisitedLinkColor = $pal.navText }
+            'update'   { $c.LinkColor = $pal.navText; $c.ActiveLinkColor = $pal.navText }
+            'brand'    { $c.ForeColor = $pal.yellow }
             'secondary' { $c.BackColor = $pal.btn; $c.ForeColor = $pal.text; $c.FlatAppearance.BorderSize = 1; $c.FlatAppearance.BorderColor = $pal.border; $c.FlatAppearance.MouseOverBackColor = $pal.btnHover }
-            'primary'  { $c.BackColor = $pal.accent; $c.ForeColor = [System.Drawing.Color]::White; $c.FlatAppearance.BorderSize = 0; $c.FlatAppearance.MouseOverBackColor = $pal.accentHover }
-            'danger'   { $c.BackColor = $pal.danger; $c.ForeColor = [System.Drawing.Color]::White; $c.FlatAppearance.BorderSize = 0; $c.FlatAppearance.MouseOverBackColor = $pal.dangerHover }
+            'primary'  { $c.BackColor = $pal.accent; $c.ForeColor = $pal.ink; $c.FlatAppearance.BorderSize = 0; $c.FlatAppearance.MouseOverBackColor = $pal.accentHover }
+            'danger'   { $c.BackColor = $pal.danger; $c.ForeColor = $pal.dangerText; $c.FlatAppearance.BorderSize = 1; $c.FlatAppearance.BorderColor = $pal.dangerText; $c.FlatAppearance.MouseOverBackColor = $pal.dangerHover }
         }
         if ($c.Controls.Count -gt 0) { Paint-Tree $c $pal }
     }
@@ -302,7 +307,7 @@ function Update-Nav {
     foreach ($pair in @(@($navConv, $pageConv.Visible), @($navFmt, $pageFmt.Visible))) {
         $b = $pair[0]; $on = $pair[1]
         $b.FlatAppearance.BorderSize = 0
-        if ($on) { $b.BackColor = $pal.accent; $b.ForeColor = [System.Drawing.Color]::White; $b.FlatAppearance.MouseOverBackColor = $pal.accent }
+        if ($on) { $b.BackColor = $pal.navOn; $b.ForeColor = $pal.navText; $b.FlatAppearance.MouseOverBackColor = $pal.navOn }
         else { $b.BackColor = $pal.navOff; $b.ForeColor = $pal.hdrSub; $b.FlatAppearance.MouseOverBackColor = $pal.btnHover }
     }
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.0] – 2026-12-29
+
+- New look matching the OneShow apps: charcoal dark / soft light theme, yellow `#FFC400` accent, header navigation, flat rounded cards, yellow primary button, red "danger" Format button, `FOHstick` wordmark and OneShow-style footer (`owner fristik.eu · apps@fristik.eu`)
+- Same design on macOS and Windows
+
 ## [1.1.2] – 2026-12-18
 
 - Windows: fixed all labels showing raw keys (a variable name clash in the script)
