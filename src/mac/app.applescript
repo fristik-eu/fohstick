@@ -267,8 +267,8 @@ on isDark()
 	try
 		if themeMode is "dark" then return true
 		if themeMode is "light" then return false
-		set st to current application's NSUserDefaults's standardUserDefaults()'s stringForKey:"AppleInterfaceStyle"
-		if st is not missing value and (st as text) is "Dark" then return true
+		set sty to current application's NSUserDefaults's standardUserDefaults()'s stringForKey:"AppleInterfaceStyle"
+		if sty is not missing value and (sty as text) is "Dark" then return true
 	end try
 	return false
 end isDark
@@ -329,8 +329,8 @@ on colorTitle(b, col, sz)
 	try
 		set fnt to current application's NSFont's boldSystemFontOfSize:sz
 		set d to current application's NSDictionary's dictionaryWithObjects:{col, fnt} forKeys:{current application's NSForegroundColorAttributeName, current application's NSFontAttributeName}
-		set a to current application's NSAttributedString's alloc()'s initWithString:(b's title()) attributes:d
-		b's setAttributedTitle:a
+		set atr to current application's NSAttributedString's alloc()'s initWithString:(b's title()) attributes:d
+		b's setAttributedTitle:atr
 	end try
 end colorTitle
 
@@ -388,10 +388,10 @@ on restyle()
 		set fnt to current application's NSFont's boldSystemFontOfSize:22
 		set d1 to current application's NSDictionary's dictionaryWithObjects:{current application's NSColor's labelColor(), fnt} forKeys:{current application's NSForegroundColorAttributeName, current application's NSFontAttributeName}
 		set d2 to current application's NSDictionary's dictionaryWithObjects:{my cYellow(), fnt} forKeys:{current application's NSForegroundColorAttributeName, current application's NSFontAttributeName}
-		set ms to current application's NSMutableAttributedString's alloc()'s init()
-		ms's appendAttributedString:(current application's NSAttributedString's alloc()'s initWithString:"FOH" attributes:d1)
-		ms's appendAttributedString:(current application's NSAttributedString's alloc()'s initWithString:"stick" attributes:d2)
-		brandLbl's setAttributedStringValue:ms
+		set mas to current application's NSMutableAttributedString's alloc()'s init()
+		mas's appendAttributedString:(current application's NSAttributedString's alloc()'s initWithString:"FOH" attributes:d1)
+		mas's appendAttributedString:(current application's NSAttributedString's alloc()'s initWithString:"stick" attributes:d2)
+		brandLbl's setAttributedStringValue:mas
 	end try
 	repeat with wRef in {footW1, footW2}
 		try
