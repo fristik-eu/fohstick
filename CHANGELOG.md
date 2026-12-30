@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.1] – 2026-12-30
+
+- macOS: administrator password is asked once when the app starts (not when formatting begins)
+- macOS: if macOS blocks setting the exact cluster size (`newfs_msdos: Operation not permitted`), the drive is still formatted as FAT32 and the app explains how to enable Full Disk Access (with a button to open Settings)
+
 ## [1.2.0] – 2026-12-29
 
 - New look matching the OneShow apps: charcoal dark / soft light theme, yellow `#FFC400` accent, header navigation, flat rounded cards, yellow primary button, red "danger" Format button, `FOHstick` wordmark and OneShow-style footer (`owner fristik.eu · apps@fristik.eu`)

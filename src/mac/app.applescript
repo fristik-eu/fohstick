@@ -50,6 +50,7 @@ property usbBar : missing value
 property isBusy : false
 property diskIds : {}
 property styleBoxes : {}
+property daemonDir : ""
 property navBtns : {}
 property brandLbl : missing value
 property footW1 : missing value
@@ -786,6 +787,7 @@ on buildUI()
 	theWindow's |center|()
 	theWindow's makeKeyAndOrderFront:me
 	my startRemoteFetch()
+	my startAdmin()
 end buildUI
 
 -- ================= CONVERT =================
@@ -983,6 +985,34 @@ on failText(code, detail)
 	return my trf("err_cmd", detail, "")
 end failText
 
+-- Heslo správcu sa pýta raz pri štarte; pomocník (root) potom formátuje na požiadanie
+on startAdmin()
+	set daemonDir to ""
+	try
+		set uidTxt to do shell script "id -u"
+		set pidTxt to do shell script "echo $PPID"
+		set dd to "/tmp/fohstick-" & uidTxt & "-" & pidTxt
+		do shell script ((my resPath("usbformat.sh")) & " serve " & uidTxt & " " & pidTxt & " " & quoted form of dd & " >/dev/null 2>&1 &") with prompt (my tr("pw_prompt")) with administrator privileges
+		repeat 25 times
+			delay 0.2
+			try
+				do shell script "test -f " & quoted form of (dd & "/root/ready")
+				set daemonDir to dd
+				exit repeat
+			end try
+		end repeat
+	end try
+end startAdmin
+
+on daemonAlive()
+	if daemonDir is "" then return false
+	try
+		do shell script "test $(( $(date +%s) - $(stat -f %m " & quoted form of (daemonDir & "/root/alive") & ") )) -lt 5"
+		return true
+	end try
+	return false
+end daemonAlive
+
 on formatClicked:sender
 	if diskIds is {} then return
 	set dId to item (((diskPopup's indexOfSelectedItem()) as integer) + 1) of diskIds
@@ -1014,24 +1044,41 @@ on formatClicked:sender
 	usbBar's setHidden:false
 	usbStatus's setStringValue:(my tr("wait_pw"))
 	my pump()
-	set logPath to "/tmp/fohstick_" & (do shell script "date +%s") & ".log"
-	do shell script "touch " & quoted form of logPath
-	try
-		do shell script ((my resPath("usbformat.sh")) & " format " & dId & " " & fsArg & " " & clArg & " " & mxArg & " " & quoted form of nm & " >> " & quoted form of logPath & " 2>&1 &") with prompt (my tr("pw_prompt")) with administrator privileges
-	on error errMsg number errNum
-		my endBusy()
-		usbBar's setHidden:true
-		if errNum is -128 then
-			usbStatus's setStringValue:(my tr("cancelled"))
-		else
+	set useDaemon to my daemonAlive()
+	set nonce to ""
+	if useDaemon then
+		set nonce to do shell script "echo $RANDOM$RANDOM$RANDOM"
+		set logPath to daemonDir & "/root/log"
+		try
+			do shell script "printf '%s\t%s\t%s\t%s\t%s\t%s\n' " & quoted form of nonce & " " & quoted form of dId & " " & quoted form of fsArg & " " & quoted form of clArg & " " & quoted form of mxArg & " " & quoted form of nm & " > " & quoted form of (daemonDir & "/in/req.tmp") & " && mv " & quoted form of (daemonDir & "/in/req.tmp") & " " & quoted form of (daemonDir & "/in/req")
+		on error errMsg
+			my endBusy()
+			usbBar's setHidden:true
 			usbStatus's setStringValue:(my tr("not_started"))
 			display alert (my tr("not_started")) message errMsg as warning
-		end if
-		return
-	end try
+			return
+		end try
+	else
+		set logPath to "/tmp/fohstick_" & (do shell script "date +%s") & ".log"
+		do shell script "touch " & quoted form of logPath
+		try
+			do shell script ((my resPath("usbformat.sh")) & " format " & dId & " " & fsArg & " " & clArg & " " & mxArg & " " & quoted form of nm & " >> " & quoted form of logPath & " 2>&1 &") with prompt (my tr("pw_prompt")) with administrator privileges
+		on error errMsg number errNum
+			my endBusy()
+			usbBar's setHidden:true
+			if errNum is -128 then
+				usbStatus's setStringValue:(my tr("cancelled"))
+			else
+				usbStatus's setStringValue:(my tr("not_started"))
+				display alert (my tr("not_started")) message errMsg as warning
+			end if
+			return
+		end try
+	end if
 	set finished to false
 	set okRes to ""
 	set failMsg to ""
+	set warnDenied to false
 	set t0 to current date
 	repeat until finished
 		(current application's NSRunLoop's currentRunLoop()'s runUntilDate:(current application's NSDate's dateWithTimeIntervalSinceNow:0.25))
@@ -1039,6 +1086,7 @@ on formatClicked:sender
 		try
 			set logTxt to do shell script "cat " & quoted form of logPath
 		end try
+		if useDaemon and not (logTxt starts with ("NONCE|" & nonce)) then set logTxt to ""
 		repeat with ln in paragraphs of logTxt
 			set l to ln as text
 			set AppleScript's text item delimiters to "|"
@@ -1053,6 +1101,8 @@ on formatClicked:sender
 			else if l starts with "DONE|" and (count of parts) ≥ 4 then
 				set finished to true
 				set okRes to (item 2 of parts) & " · " & (item 3 of parts) & " · " & (item 4 of parts)
+			else if l starts with "WARN|cluster_denied" then
+				set warnDenied to true
 			else if l starts with "FAIL|" then
 				set finished to true
 				set fcode to ""
@@ -1067,7 +1117,7 @@ on formatClicked:sender
 			set failMsg to my tr("err_timeout")
 		end if
 	end repeat
-	do shell script "rm -f " & quoted form of logPath
+	if not useDaemon then do shell script "rm -f " & quoted form of logPath
 	my endBusy()
 	if failMsg is not "" then
 		usbBar's setHidden:true
@@ -1076,8 +1126,15 @@ on formatClicked:sender
 	else
 		usbBar's setDoubleValue:4
 		usbStatus's setStringValue:((my tr("done_title")) & "  " & okRes)
-		display alert (my tr("done_title")) message ((my trf("done_text", what, "")) & return & okRes & return & return & tip)
 		usbBar's setHidden:true
+		if warnDenied then
+			set rr to display alert (my tr("done_title")) message ((my trf("done_text", what, "")) & return & okRes & return & return & (my tr("cluster_denied"))) as warning buttons {my tr("btn_ok"), my tr("btn_open_privacy")} default button (my tr("btn_ok"))
+			if button returned of rr is (my tr("btn_open_privacy")) then
+				do shell script "open 'x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles'"
+			end if
+		else
+			display alert (my tr("done_title")) message ((my trf("done_text", what, "")) & return & okRes & return & return & tip)
+		end if
 	end if
 	my loadDisks()
 end formatClicked:

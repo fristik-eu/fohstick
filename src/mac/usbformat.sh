@@ -24,6 +24,35 @@ list_disks() {
 disk_bytes() { diskutil info "$1" </dev/null | sed -nE 's/.*Disk Size:.*\(([0-9]+) Bytes\).*/\1/p' | head -1; }
 
 if [ "${1:-}" = "list" ]; then list_disks; exit 0; fi
+
+# "serve <uid> <pid> <dir>": runs as root (password asked once when the app starts) and formats on request
+# until the app (pid) quits. Requests come as one tab-separated line in <dir>/in/req (the only user-writable place);
+# the log is written to <dir>/root (root-owned, so a user cannot redirect it).
+if [ "${1:-}" = "serve" ]; then
+  suid="${2:-}"; sppid="${3:-}"; sdir="${4:-}"
+  [[ "$suid" =~ ^[0-9]+$ ]] || exit 1
+  [[ "$sppid" =~ ^[0-9]+$ ]] || exit 1
+  [[ "$sdir" =~ ^/tmp/fohstick-[0-9]+-[0-9]+$ ]] || exit 1
+  [ -e "$sdir" ] && exit 1
+  mkdir "$sdir" && chmod 755 "$sdir" || exit 1
+  mkdir "$sdir/root" "$sdir/in" || exit 1
+  chmod 755 "$sdir/root"; chown "$suid" "$sdir/in"; chmod 700 "$sdir/in"
+  self="$0"
+  : > "$sdir/root/ready"
+  while kill -0 "$sppid" 2>/dev/null; do
+    touch "$sdir/root/alive"
+    if [ -f "$sdir/in/req" ] && [ ! -L "$sdir/in/req" ]; then
+      line=$(cat "$sdir/in/req"); rm -f "$sdir/in/req"
+      IFS=$'\t' read -r n_ d_ f_ c_ m_ nm_ <<< "$line"
+      if [[ "$n_" =~ ^[0-9]+$ ]]; then
+        { echo "NONCE|$n_"; "$self" format "$d_" "$f_" "$c_" "$m_" "$nm_" </dev/null 2>&1; } > "$sdir/root/log"
+      fi
+    fi
+    sleep 0.3
+  done
+  rm -rf "$sdir"
+  exit 0
+fi
 [ "${1:-}" = "format" ] || die cmd "unknown command"
 
 disk="${2:-}"; fs="${3:-}"; cl="${4:-0}"; max="${5:-0}"; raw="${6:-}"
@@ -74,7 +103,10 @@ fi
 if [ "$fs" = "FAT32" ] && [ "$cl" -gt 0 ]; then
   step 3 cluster "$((cl / 2))"
   run diskutil unmount force "/dev/${disk}s1"
-  run newfs_msdos -F 32 -c "$cl" -v "$NAME" "/dev/r${disk}s1"
+  nout=$(newfs_msdos -F 32 -c "$cl" -v "$NAME" "/dev/r${disk}s1" 2>&1 </dev/null); nrc=$?
+  if [ "$nrc" -ne 0 ]; then
+    if [[ "$nout" == *"not permitted"* ]]; then echo "WARN|cluster_denied"; else die cmd "$(printf '%s\n' "$nout" | tail -4)"; fi
+  fi
   diskutil mount "/dev/${disk}s1" >/dev/null 2>&1 </dev/null || true
 else
   step 3 finish

@@ -60,9 +60,9 @@ warn_win	Pozor: formátovanie = KOMPLETNÉ PREMAZANIE USB, všetky dáta sa nen�
 disks_found	Nájdené externé disky: %1	External drives found: %1
 only_external	Zobrazujú sa iba externé disky, systémový disk tu nikdy nebude.	Only external drives are listed – the system drive never appears here.
 disk_list_fail	Zoznam diskov sa nepodarilo načítať: %1	Could not load the drive list: %1
-wait_pw	Čakám na heslo…	Waiting for password…
+wait_pw	Štartujem…	Starting…
 wait_uac	Čakám na potvrdenie práv správcu…	Waiting for administrator approval…
-pw_prompt	FOHstick potrebuje heslo na naformátovanie USB disku.	FOHstick needs your password to format the USB drive.
+pw_prompt	FOHstick potrebuje heslo správcu na formátovanie USB (pýta sa raz pri spustení).	FOHstick needs your administrator password to format USB drives (asked once at startup).
 step_line	Krok %1 / 4: %2…  nevyťahuj USB.	Step %1 / 4: %2…  do not unplug the USB.
 st_check	Kontrolujem disk	Checking drive
 st_unmount	Odpájam disk	Unmounting drive
@@ -101,3 +101,6 @@ err_no_letter	Disku sa nepodarilo priradiť písmeno jednotky.	Could not assign 
 err_cmd	Systémová chyba: %1	System error: %1
 audio_files	Audio a video	Audio and video
 ffmpeg_missing	Chýba ffmpeg.exe vedľa FOHstick.exe – rozbaľ celý zip.	ffmpeg.exe is missing next to FOHstick.exe – extract the whole zip.
+cluster_denied	USB je naformátované, ale macOS nepovolil nastaviť presný cluster (32 KB). Aby to fungovalo, daj FOHstick v Nastaveniach > Súkromie a ochrana > Plný prístup k diskom povolenie a formátuj znova.	The USB drive is formatted, but macOS did not allow setting the exact cluster size (32 KB). To make it work, enable FOHstick under Settings > Privacy & Security > Full Disk Access and format again.
+btn_open_privacy	Otvoriť Nastavenia	Open Settings
+btn_ok	OK	OK
